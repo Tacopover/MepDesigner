@@ -24,9 +24,13 @@ Decided with the product owner on 2026-12-15. See [fundamentals](../fundamentals
 - **Key figures (top):** inputs are editable in place; capacities and space claims are calculated.
   Overridden values show in the discipline colour with a ✎ tag. Changed values tween and flash.
 - **Stack (centre):** flat schematic section. Plant as tiles on levels, risers in the core's shafts,
-  emission patterns per floor, ATES wells below the basement. Layer chips toggle disciplines.
-- **Drawer (bottom):** energy chain (source → generation → storage → distribution → emission) and
-  the electrical topology tree. Follows the selected discipline automatically.
+  ATES wells below the basement. Layer controls: **All** (chips toggle each discipline; emission
+  is drawn in full on one *typical floor*, the other floors show a thin hint line) or **Selected
+  only** (only the selected discipline is drawn, with full emission on every floor; chips then
+  switch the selection).
+- **Drawer (bottom):** the secondary view of the selected discipline only: its energy chain
+  (source → generation → storage → distribution → emission), or for electrical the topology tree
+  with compact boards (tag + kVA; full name in the tooltip). Collapsible.
 - **Decision panel (right):** decision cards with icon and 2–3 pros/cons. Rule warnings show on the
   chosen card, as a one-line message, on the stack and in the drawer. Cards that *would* cause a
   warning carry a soft orange dot before you click. "Assumptions & overrides" is the progressive

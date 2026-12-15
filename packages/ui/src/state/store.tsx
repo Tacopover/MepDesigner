@@ -32,15 +32,19 @@ export function useConcept() {
 
 // ── View state: not part of the model, not undoable ──
 
-export type DrawerTab = 'chain' | 'topology';
-
 export interface ViewState {
   selected: DisciplineId;
   hovered: DisciplineId | null;
   layers: Record<DisciplineId, boolean>;
+  /** Show only the selected discipline on the stack (others hidden). */
+  focus: boolean;
   locale: Locale;
-  drawerTab: DrawerTab;
   drawerOpen: boolean;
+}
+
+/** Whether a discipline is drawn: its layer is on, and in focus mode only the selected one. */
+export function isVisible(view: ViewState, d: DisciplineId): boolean {
+  return view.layers[d] && (!view.focus || view.selected === d);
 }
 
 interface ViewApi {
@@ -55,8 +59,8 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     selected: 'ventilation',
     hovered: null,
     layers: { ventilation: true, heating: true, cooling: true, electrical: true },
+    focus: false,
     locale: 'en',
-    drawerTab: 'chain',
     drawerOpen: true,
   });
   const api = useMemo<ViewApi>(() => ({ view, setView: (patch) => set((v) => ({ ...v, ...patch })) }), [view]);

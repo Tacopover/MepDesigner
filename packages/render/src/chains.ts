@@ -26,11 +26,13 @@ const LABEL_W = 120;
 const BLOCK_W = 156;
 const BLOCK_H = 42;
 const COL_GAP = 40;
-const ROW_GAP = 12;
-const TOP = 26;
+const ROW_GAP = 10;
+const TOP = 20;
 
+/** Row labels are only drawn when several chains are shown; a single chain is named by its container. */
 export function layoutChains(chains: EnergyChain[], warnTargets: Set<string>): ChainScene {
-  const columns = CHAIN_STAGES.map((stage, i) => ({ stage, x: LABEL_W + i * (BLOCK_W + COL_GAP), w: BLOCK_W }));
+  const labelW = chains.length > 1 ? LABEL_W : 0;
+  const columns = CHAIN_STAGES.map((stage, i) => ({ stage, x: labelW + i * (BLOCK_W + COL_GAP), w: BLOCK_W }));
   const rows: ChainRow[] = [];
   const blocks: ChainBlock[] = [];
   const arrows: ChainArrow[] = [];
@@ -46,6 +48,6 @@ export function layoutChains(chains: EnergyChain[], warnTargets: Set<string>): C
       }
     });
   });
-  const width = LABEL_W + CHAIN_STAGES.length * BLOCK_W + (CHAIN_STAGES.length - 1) * COL_GAP + 8;
-  return { width, height: TOP + chains.length * (BLOCK_H + ROW_GAP), labelWidth: LABEL_W, columns, rows, blocks, arrows };
+  const width = labelW + CHAIN_STAGES.length * BLOCK_W + (CHAIN_STAGES.length - 1) * COL_GAP + 8;
+  return { width, height: TOP + chains.length * (BLOCK_H + ROW_GAP), labelWidth: labelW, columns, rows, blocks, arrows };
 }

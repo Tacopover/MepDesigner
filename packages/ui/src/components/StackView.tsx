@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PLANT_NAMES, type DisciplineId } from '@mcd/core';
 import { layoutStack, type PlantTile, type StackScene, type TerminalRun } from '@mcd/render';
-import { useConcept, useView } from '../state/store';
+import { isVisible, useConcept, useView } from '../state/store';
 import { useT } from '../i18n';
 import { DISCIPLINE_COLOR, TOKENS, alpha } from '../theme';
 import { GlyphG } from '../icons/glyphs';
@@ -28,7 +28,7 @@ export function StackView() {
   }
   const changed = prev.current.changed;
 
-  const layerOpacity = (d: DisciplineId) => (!view.layers[d] ? 0 : view.hovered && view.hovered !== d ? 0.3 : 1);
+  const layerOpacity = (d: DisciplineId) => (!isVisible(view, d) ? 0 : view.hovered && view.hovered !== d ? 0.3 : 1);
 
   return (
     <svg className="stack-svg" viewBox={`0 0 ${scene.width} ${scene.height}`} preserveAspectRatio="xMidYMid meet" role="img"
@@ -46,17 +46,21 @@ export function StackView() {
         </filter>
       </defs>
 
-      <Structure scene={scene} roofLabel={t('stack.roof')} coreLabel={t('stack.core')} />
+      <Structure scene={scene} roofLabel={t('stack.roof')} coreLabel={t('stack.core')} typicalLabel={view.focus ? null : t('stack.typical')} />
 
       {/* Terminals (emission) per level */}
       <g>
         <AnimatePresence>
-          {scene.terminals.map((r) => (
-            <motion.g key={`${r.id}-${r.kind}`} initial={{ opacity: 0 }} animate={{ opacity: layerOpacity(r.discipline) }}
-              exit={{ opacity: 0 }} transition={fade}>
-              <TerminalGlyph run={r} />
-            </motion.g>
-          ))}
+          {scene.terminals.map((r) => {
+            // Full emission detail on every floor in focus mode; otherwise only on the typical floor.
+            const full = view.focus || r.levelId === scene.typicalLevelId;
+            return (
+              <motion.g key={`${r.id}-${r.kind}-${full}`} initial={{ opacity: 0 }} animate={{ opacity: layerOpacity(r.discipline) }}
+                exit={{ opacity: 0 }} transition={fade}>
+                {full ? <TerminalGlyph run={r} /> : <TerminalHint run={r} />}
+              </motion.g>
+            );
+          })}
         </AnimatePresence>
       </g>
 
@@ -100,7 +104,7 @@ export function StackView() {
         {scene.plant.map((p) => (
           <Tile key={p.id} tile={p} opacity={layerOpacity(p.discipline)} pulse={changed.has(p.id)} pulseKey={revision}
             name={t.text(PLANT_NAMES[p.kind])} unit={p.capacity ? t(`unit.${p.capacity.unit}`) : ''}
-            onSelect={() => setView({ selected: p.discipline, drawerTab: p.discipline === 'electrical' ? 'topology' : 'chain' })} />
+            onSelect={() => setView({ selected: p.discipline })} />
         ))}
       </AnimatePresence>
 
@@ -117,7 +121,7 @@ export function StackView() {
   );
 }
 
-function Structure({ scene, roofLabel, coreLabel }: { scene: StackScene; roofLabel: string; coreLabel: string }) {
+function Structure({ scene, roofLabel, coreLabel, typicalLabel }: { scene: StackScene; roofLabel: string; coreLabel: string; typicalLabel: string | null }) {
   const { building: b, core } = scene;
   const basement = scene.levels.find((l) => l.kind === 'basement');
   return (
@@ -135,6 +139,9 @@ function Structure({ scene, roofLabel, coreLabel }: { scene: StackScene; roofLab
             <text x={l.x - 24} y={l.y + l.h / 2 + 4} textAnchor="end" className="stack-level-label">
               {l.kind === 'roof' ? roofLabel : l.tag}
             </text>
+            {typicalLabel && l.id === scene.typicalLevelId && (
+              <text x={l.x - 24} y={l.y + l.h / 2 + 17} textAnchor="end" className="stack-typical-label">{typicalLabel}</text>
+            )}
           </g>
         );
       })}
@@ -220,6 +227,18 @@ function Wells({ scene, warm, cold }: { scene: StackScene; warm: string; cold: s
       ))}
     </g>
   );
+}
+
+/** Quiet stand-in for emission on non-typical floors: a thin line in the same lane. */
+function TerminalHint({ run: r }: { run: TerminalRun }) {
+  const c = r.warn ? TOKENS.warn : DISCIPLINE_COLOR[r.discipline];
+  if (r.kind === 'air-cooling') return null;
+  if (r.kind === 'facade-grilles') return <TerminalGlyph run={r} />;
+  const lo = Math.min(r.x1, r.x2);
+  const hi = Math.max(r.x1, r.x2);
+  const y = r.kind === 'radiators' ? r.y + 10 : r.y;
+  const w = r.kind === 'diffusers' ? 1.8 : 1.3;
+  return <line x1={lo} x2={hi} y1={y} y2={y} stroke={c} strokeWidth={w} strokeLinecap="round" opacity={r.kind === 'diffusers' ? 0.8 : 0.55} />;
 }
 
 /** Emission/terminal pattern along a lane. Each kind has its own recognisable shape. */

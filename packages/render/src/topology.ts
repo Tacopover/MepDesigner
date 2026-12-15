@@ -23,14 +23,16 @@ export interface TopoScene {
   edges: TopoEdge[];
 }
 
-const HEAD_W = 132;
-const HEAD_H = 44;
-const LEAF_W = 84;
-const leafW = (n: TopoNode) => (n.kind === 'mcc' ? 108 : LEAF_W);
-const LEAF_H = 44;
-const GAP = 8;
-const GROUP_GAP = 18;
-const ROW2_Y = 118;
+const TOP = 8;
+const HEAD_W = 118;
+const HEAD_H = 34;
+const HEAD_GAP = 36;
+const LEAF_W = 66;
+const leafW = (n: TopoNode) => (n.kind === 'mcc' ? 86 : LEAF_W);
+const LEAF_H = 34;
+const GAP = 5;
+const GROUP_GAP = 14;
+const ROW2_Y = TOP + HEAD_H + 30;
 
 /**
  * Electrical topology: supply chain (grid → transformer → MSB) as a row on top, sub-panels as a bus below.
@@ -52,19 +54,19 @@ export function layoutTopology(root: TopoNode, minWidth: number, warnTargets: Se
   leaves.forEach((l, i) => {
     leavesW += leafW(l) + (i > 0 ? (l.group !== leaves[i - 1]!.group ? GROUP_GAP : GAP) : 0);
   });
-  const width = Math.max(minWidth, leavesW + 40, chain.length * (HEAD_W + 48));
+  const width = Math.max(minWidth, leavesW + 24, chain.length * (HEAD_W + HEAD_GAP));
   const boxes: TopoBox[] = [];
   const edges: TopoEdge[] = [];
 
-  const chainW = chain.length * HEAD_W + (chain.length - 1) * 48;
+  const chainW = chain.length * HEAD_W + (chain.length - 1) * HEAD_GAP;
   let cx = (width - chainW) / 2;
   chain.forEach((c, i) => {
-    boxes.push({ id: c.id, node: c, x: cx, y: 16, w: HEAD_W, h: HEAD_H, warn: warnTargets.has(c.id) });
-    if (i > 0) edges.push({ id: `e-${chain[i - 1]!.id}-${c.id}`, points: [[cx - 48, 16 + HEAD_H / 2], [cx, 16 + HEAD_H / 2]] });
-    cx += HEAD_W + 48;
+    boxes.push({ id: c.id, node: c, x: cx, y: TOP, w: HEAD_W, h: HEAD_H, warn: warnTargets.has(c.id) });
+    if (i > 0) edges.push({ id: `e-${chain[i - 1]!.id}-${c.id}`, points: [[cx - HEAD_GAP, TOP + HEAD_H / 2], [cx, TOP + HEAD_H / 2]] });
+    cx += HEAD_W + HEAD_GAP;
   });
   const boardBox = boxes[boxes.length - 1]!;
-  const busY = (16 + HEAD_H + ROW2_Y) / 2;
+  const busY = (TOP + HEAD_H + ROW2_Y) / 2;
   const bx = boardBox.x + boardBox.w / 2;
 
   let lx = (width - leavesW) / 2;
@@ -73,9 +75,9 @@ export function layoutTopology(root: TopoNode, minWidth: number, warnTargets: Se
     const w = leafW(l);
     boxes.push({ id: l.id, node: l, x: lx, y: ROW2_Y, w, h: LEAF_H, warn: warnTargets.has(l.id) });
     const mx = lx + w / 2;
-    edges.push({ id: `e-${board.id}-${l.id}`, points: [[bx, 16 + HEAD_H], [bx, busY], [mx, busY], [mx, ROW2_Y]] });
+    edges.push({ id: `e-${board.id}-${l.id}`, points: [[bx, TOP + HEAD_H], [bx, busY], [mx, busY], [mx, ROW2_Y]] });
     lx += w;
   });
 
-  return { width, height: ROW2_Y + LEAF_H + 16, boxes, edges };
+  return { width, height: ROW2_Y + LEAF_H + 6, boxes, edges };
 }

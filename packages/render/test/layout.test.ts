@@ -31,6 +31,7 @@ describe('drawer layouts', () => {
     const d = deriveConcept(createDefaultProject());
     const chains = layoutChains(d.chains, new Set());
     expect(chains.blocks).toHaveLength(15);
+    expect(layoutChains(d.chains.filter((c) => c.discipline === 'heating'), new Set()).rows).toHaveLength(1);
     const topo = layoutTopology(d.topology, 1000, new Set());
     expect(topo.boxes.filter((b) => b.node.kind === 'sub-panel')).toHaveLength(5);
   });

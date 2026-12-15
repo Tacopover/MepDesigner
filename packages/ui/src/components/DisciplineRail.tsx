@@ -1,5 +1,5 @@
 import { DISCIPLINES, DISCIPLINE_NAMES } from '@mcd/core';
-import { useConcept, useView } from '../state/store';
+import { isVisible, useConcept, useView } from '../state/store';
 import { useT } from '../i18n';
 import { DISCIPLINE_COLOR, alpha } from '../theme';
 import { DISCIPLINE_ICON } from './DecisionPanel';
@@ -18,7 +18,7 @@ export function DisciplineRail() {
         const warn = derived.warnings.some((w) => w.discipline === d);
         return (
           <button key={d} className={`rail-item ${on ? 'on' : ''}`}
-            onClick={() => setView({ selected: d, drawerTab: d === 'electrical' ? 'topology' : 'chain' })}
+            onClick={() => setView({ selected: d })}
             onMouseEnter={() => setView({ hovered: d })} onMouseLeave={() => setView({ hovered: null })}>
             <span className="rail-icon" style={on ? { background: alpha(color, 0.14), color } : { color }}>
               <Icon size={22} strokeWidth={1.8} />
@@ -33,18 +33,25 @@ export function DisciplineRail() {
   );
 }
 
-/** Layer toggles floating on the canvas. */
+/**
+ * Layer controls floating on the canvas. "All" shows every discipline (chips toggle layers);
+ * "Selected" shows only the selected discipline (chips then switch the selection).
+ */
 export function LayerChips() {
   const { view, setView } = useView();
   const t = useT();
   return (
     <div className="layer-chips">
       <span className="muted-label">{t('rail.layers')}</span>
+      <div className="segmented small">
+        <button className={view.focus ? '' : 'on'} onClick={() => setView({ focus: false })}>{t('rail.showAll')}</button>
+        <button className={view.focus ? 'on' : ''} onClick={() => setView({ focus: true })}>{t('rail.showSelected')}</button>
+      </div>
       {DISCIPLINES.map((d) => {
-        const on = view.layers[d];
+        const on = isVisible(view, d);
         return (
           <button key={d} className={`chip ${on ? '' : 'chip-off'}`}
-            onClick={() => setView({ layers: { ...view.layers, [d]: !on } })}>
+            onClick={() => (view.focus ? setView({ selected: d }) : setView({ layers: { ...view.layers, [d]: !view.layers[d] } }))}>
             <i className="dot" style={on ? { background: DISCIPLINE_COLOR[d] } : undefined} />
             {t.text(DISCIPLINE_NAMES[d])}
           </button>

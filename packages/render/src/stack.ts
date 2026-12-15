@@ -47,6 +47,8 @@ export interface StackScene {
   width: number;
   height: number;
   groundY: number;
+  /** The floor that shows emission in full detail when all disciplines are shown (others show a hint). */
+  typicalLevelId: string;
   building: Rect;
   levels: LevelBand[];
   sections: SectionBand[];
@@ -240,7 +242,11 @@ export function layoutStack(building: Building, d: DerivedConcept): StackScene {
     yBottom: bottom + M.wellsDepth - 10,
   };
 
+  const floorsBottomUp = building.levels.filter((l) => l.kind === 'floor').sort((a, b) => a.index - b.index);
+  const typical = floorsBottomUp[Math.floor(floorsBottomUp.length / 2)] ?? floorsBottomUp[0];
+
   return {
+    typicalLevelId: typical?.id ?? '',
     width: buildingRight + M.marginRight,
     height: bottom + M.wellsDepth,
     groundY: basementTop,
