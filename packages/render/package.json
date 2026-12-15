@@ -1,0 +1,11 @@
+{
+  "name": "@mcd/render",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": { "typecheck": "tsc -p .", "test": "vitest run" },
+  "dependencies": { "@mcd/core": "workspace:*" },
+  "devDependencies": { "typescript": "^5.8.0", "vitest": "^3.2.0" }
+}
