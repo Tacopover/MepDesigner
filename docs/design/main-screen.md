@@ -36,25 +36,57 @@ Decided with the product owner on 2026-12-15. See [fundamentals](../fundamentals
   warning carry a soft orange dot before you click. "Assumptions & overrides" is the progressive
   disclosure layer.
 
-## Visual style: "light drawing sheet"
+## Visual style: direction A "Drafting table" (2026-12-15)
 
-- Warm paper background, building in quiet warm greys, flat orthographic section (no isometric).
-- **Colour only means a discipline, or orange for a warning.** UI chrome stays neutral.
+Chosen from three directions (A drafting table, B Swiss engineering, C dark plant room) to get a look
+that is purpose-made for this app instead of a generic AI-tool look (warm paper, Inter, soft rounded
+cards). A is the **default company style**; every company can restyle it (next section).
 
-| Role        | Colour    |
-|-------------|-----------|
-| Ventilation | `#16A3C7` cyan |
-| Heating     | `#D8434B` red |
-| Cooling     | `#2747A8` dark blue |
-| Electrical  | `#2E9B57` green (yellow is unreadable on white and clashes with warnings) |
-| Warning     | `#F29A1A` orange, always with a "!" badge |
+- An engineer's drawing sheet: cool grey-blue paper with a faint 16 px drawing grid, navy title-block
+  top bar, almost square corners (2 px), hairline borders instead of shadows.
+- Type: IBM Plex Sans for text; IBM Plex Mono for numbers and the small caps labels (like a
+  drawing's title block). All fonts are bundled (offline, desktop build).
+- **Colour only means a discipline, or orange for a warning.** The brand colour is chrome only (top
+  bar, buttons), never on the drawing.
 
-- Typography: Inter (variable), tabular numbers.
+| Role        | Default colour |
+|-------------|----------------|
+| Ventilation | `#0E9DBF` cyan |
+| Heating     | `#CF3A40` red |
+| Cooling     | `#25419B` dark blue |
+| Electrical  | `#2A9152` green (yellow is unreadable on white and clashes with warnings) |
+| Warning     | `#E8890C` orange, always with a "!" badge; not customisable |
+| Brand       | `#0F2238` navy |
+
 - Icons: one glyph grammar (24 grid, 1.75 stroke, round caps). Lucide for generic UI icons, custom
   MEP glyphs in `packages/ui/src/icons/glyphs.tsx`, referenced by id from content and derived views.
 - Motion: springs (~350 ms) for plant moving, shafts resizing and tree reflow; things that appear
   emerge from the item they replace (per-floor AHUs drop from the roof AHU; per-section sub-panels
   split off the per-floor panel). Moved or new tiles get a short pulse ring.
+
+## Company style (house style)
+
+Consultancies present concepts to clients in their own style. The palette button in the top bar
+opens a side sheet (not modal, so every change previews live on the real screen):
+
+| Group | Settings |
+|-------|----------|
+| Identity | company name, logo (SVG/PNG/JPG/WebP ≤ 512 kB; logo alone in the top bar, else name + monogram) |
+| Colours | brand colour (+ presets), top bar solid brand colour or light with a brand rule, sheet tone cool / neutral / warm, drawing grid on/off |
+| Typography | 7 bundled fonts or an uploaded font file (≤ 2 MB), numbers and labels monospaced or same as text |
+| Shape | corners square / soft / round |
+| Discipline colours | per discipline, reset to default; colours too close to each other or to the warning orange get a warning (rules warn, never block) |
+
+Fixed on purpose: layout, the warning colour, and the meaning of colour on the drawing. Top-bar text
+colour is picked automatically for contrast.
+
+- Code: `packages/ui/src/theme/` — `style.ts` (pure: `CompanyStyle`, defaults, neutral ramps per tone,
+  `resolveTheme`, `cssVars`, `parseStyle`, colour maths; tested in `packages/ui/test/style.test.ts`),
+  `fonts.ts` (bundled fonts), `ThemeProvider.tsx` (state, persistence, uploaded font registration).
+  CSS uses only `var(--…)`; SVG components read `useTheme()`. No hard-coded colours in components.
+- Storage: `localStorage` for now (one style per browser / install), plus **Export / Import** as a
+  JSON file so an office can share one style. Later this becomes an organisation setting, and the
+  concept report will use the same style.
 
 ## Rendering: SVG, not PixiJS
 

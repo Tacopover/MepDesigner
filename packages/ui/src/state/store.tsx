@@ -40,6 +40,8 @@ export interface ViewState {
   focus: boolean;
   locale: Locale;
   drawerOpen: boolean;
+  /** Company style dialog open. */
+  styleOpen: boolean;
 }
 
 /** Whether a discipline is drawn: its layer is on, and in focus mode only the selected one. */
@@ -62,6 +64,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     focus: false,
     locale: 'en',
     drawerOpen: true,
+    styleOpen: false,
   });
   const api = useMemo<ViewApi>(() => ({ view, setView: (patch) => set((v) => ({ ...v, ...patch })) }), [view]);
   return <ViewContext.Provider value={api}>{children}</ViewContext.Provider>;

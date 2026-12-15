@@ -7,7 +7,7 @@ import {
 } from '@mcd/core';
 import { useConcept, useStore, useView } from '../state/store';
 import { useT } from '../i18n';
-import { DISCIPLINE_COLOR, TOKENS, alpha } from '../theme';
+import { alpha, useTheme } from '../theme';
 import { Glyph } from '../icons/glyphs';
 import { decimalsFor, fmtNumber } from '../format';
 
@@ -17,11 +17,12 @@ export const DISCIPLINE_ICON: Record<DisciplineId, typeof Wind> = {
 
 /** Right-hand panel: decision cards of the selected discipline, then assumptions (progressive disclosure). */
 export function DecisionPanel() {
+  const { disc } = useTheme();
   const { view } = useView();
   const t = useT();
   const d = view.selected;
   const Icon = DISCIPLINE_ICON[d];
-  const color = DISCIPLINE_COLOR[d];
+  const color = disc[d];
   return (
     <aside className="panel">
       <AnimatePresence mode="wait">
@@ -72,15 +73,16 @@ function DecisionGroup({ def }: { def: DecisionDef }) {
 function OptionCard({ def, option: o, selected, disabled, warnsIfChosen, warnNow, onPick }: {
   def: DecisionDef; option: OptionDef; selected: boolean; disabled: boolean; warnsIfChosen: boolean; warnNow: boolean; onPick: () => void;
 }) {
+  const { disc, tokens: tok } = useTheme();
   const t = useT();
   const { setView } = useView();
-  const color = DISCIPLINE_COLOR[def.discipline];
-  const accent = warnNow ? TOKENS.warn : color;
+  const color = disc[def.discipline];
+  const accent = warnNow ? tok.warn : color;
   return (
     <motion.button
       layout="position"
       className={`card ${selected ? 'card-selected' : ''}`}
-      style={selected ? { borderColor: accent, boxShadow: `0 0 0 3px ${alpha(accent, 0.16)}` } : undefined}
+      style={selected ? { borderColor: accent, boxShadow: `inset 0 0 0 1px ${accent}` } : undefined}
       disabled={disabled}
       onClick={onPick}
       onMouseEnter={() => setView({ hovered: def.discipline })}
@@ -89,8 +91,8 @@ function OptionCard({ def, option: o, selected, disabled, warnsIfChosen, warnNow
       title={o.placeholder ? t('panel.placeholderContent') : undefined}
     >
       <div className="card-top">
-        <span className="card-glyph" style={{ background: alpha(selected ? color : TOKENS.ink3, 0.1) }}>
-          <Glyph id={o.icon} size={22} color={selected ? color : TOKENS.ink2} />
+        <span className="card-glyph" style={{ background: alpha(selected ? color : tok.ink3, 0.1) }}>
+          <Glyph id={o.icon} size={22} color={selected ? color : tok.ink2} />
         </span>
         {selected && !warnNow && <span className="card-check" style={{ background: color }}><Check size={12} strokeWidth={3} /></span>}
         {(warnNow || warnsIfChosen) && (
@@ -136,11 +138,12 @@ function Assumptions({ discipline }: { discipline: DisciplineId }) {
 }
 
 function QuantityRow({ q }: { q: Quantity }) {
+  const { disc } = useTheme();
   const store = useStore();
   const t = useT();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
-  const color = DISCIPLINE_COLOR[q.discipline];
+  const color = disc[q.discipline];
   const dec = decimalsFor(q.unit);
   const commit = () => {
     const v = Number(draft.replace(',', '.').replace(/\s/g, ''));

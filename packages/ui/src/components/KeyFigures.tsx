@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { DisciplineId, ProjectInputs, Quantity, Unit } from '@mcd/core';
 import { useConcept, useStore } from '../state/store';
 import { useT, type StringKey } from '../i18n';
-import { DISCIPLINE_COLOR } from '../theme';
+import { alpha, useTheme } from '../theme';
 import { fmtNumber } from '../format';
 import { useAnimatedNumber } from './useAnimatedNumber';
 
@@ -47,13 +47,14 @@ export function KeyFigures() {
 function Figure(props: {
   label: StringKey; discipline?: DisciplineId; q?: Quantity; value?: number; overridden?: boolean; unit?: Unit; decimals?: number;
 }) {
+  const { disc } = useTheme();
   const t = useT();
   const value = props.q?.value ?? props.value ?? 0;
   const overridden = props.q?.overridden ?? props.overridden ?? false;
   const unit = props.q?.unit ?? props.unit ?? 'pcs';
   const shown = useAnimatedNumber(value);
   const flash = useFlash(value);
-  const color = props.discipline ? DISCIPLINE_COLOR[props.discipline] : undefined;
+  const color = props.discipline ? disc[props.discipline] : undefined;
   return (
     <div className={`kf-item ${flash ? 'kf-flash' : ''}`} title={overridden && props.q ? `${t('panel.calculated')}: ${fmtNumber(props.q.calculated)}` : undefined}>
       <div className="kf-label">
@@ -63,7 +64,7 @@ function Figure(props: {
       <div className="kf-value" style={overridden && color ? { color } : undefined}>
         {fmtNumber(shown, props.decimals ?? 0)}
         <span className="kf-unit">{t(`unit.${unit}`)}</span>
-        {overridden && <span className="kf-pen" style={color ? { color, background: `${color}1F` } : undefined}>✎</span>}
+        {overridden && <span className="kf-pen" style={color ? { color, background: alpha(color, 0.12) } : undefined}>✎</span>}
       </div>
     </div>
   );

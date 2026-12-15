@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { Copy, Columns2, Redo2, Undo2, TriangleAlert, CircleCheck } from 'lucide-react';
+import { Copy, Columns2, Palette, Redo2, Undo2, TriangleAlert, CircleCheck } from 'lucide-react';
 import { useConcept, useStore, useView } from '../state/store';
 import { useT } from '../i18n';
+import { BrandMark } from './BrandMark';
 
 export function TopBar() {
   const { project, derived, canUndo, canRedo } = useConcept();
@@ -23,13 +24,7 @@ export function TopBar() {
 
   return (
     <header className="topbar">
-      <div className="brand">
-        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden>
-          <rect x="3" y="3" width="20" height="20" rx="5" fill="#1C2430" />
-          <path d="M8 18V9M13 18V7M18 18v-6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-        <span className="brand-name">{t('app.name')}</span>
-      </div>
+      <BrandMark />
       <div className="project-chip">
         <span className="project-name">{project.name}</span>
         <span className="template-chip">{t('app.template')}</span>
@@ -58,6 +53,9 @@ export function TopBar() {
           onClick={() => { const w = derived.warnings[0]; if (w) setView({ selected: w.discipline }); }}>
           {n ? <TriangleAlert size={15} strokeWidth={2.2} /> : <CircleCheck size={15} />}
           {n ? t('top.issues', { n }) : t('top.noIssues')}
+        </button>
+        <button className={`icon-btn ${view.styleOpen ? 'on' : ''}`} onClick={() => setView({ styleOpen: !view.styleOpen })} title={t('style.open')}>
+          <Palette size={17} />
         </button>
         <div className="segmented small" aria-label={t('top.language')}>
           {(['en', 'nl'] as const).map((l) => (
